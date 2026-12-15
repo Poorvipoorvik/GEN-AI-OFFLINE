@@ -1,6 +1,9 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
+import faiss
+from langchain_community.docstore.in_memory import InMemoryDocstore
+from langchain_community.vectorstores import FAISS
 
 # setp 1 : load example file store into documents
 loader = PyPDFLoader(r"C:\Users\p3055\OneDrive\Desktop\GenAI\chatbotproject\documents\example (1).pdf")
@@ -32,13 +35,37 @@ print(mychunks[0].metadata)
 
 #step 3 : create embedding model 
 
-model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2") 
-
-# Create embedding
-embedding = model.embed_query("What is Generative AI?")
-
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2") 
 
 
 # to check embedding model 
 
-print(len(embedding))
+print(embeddings)
+
+# Step 4: Create FAISS database
+
+
+# Create FAISS index
+index = faiss.IndexFlatL2(
+    len(embeddings.embed_query("hello world"))
+)
+
+# Create vector store
+vector_store = FAISS(
+    embedding_function=embeddings,
+    index=index,
+    docstore=InMemoryDocstore(),
+    index_to_docstore_id={}
+)
+
+
+# setp 5 : store our chunks into vector database
+
+vector_store.add_documents(mychunks)
+print("sucessfully created vector database")
+
+# step 6 : store vector store [db] parmanently
+
+vector_store.save_local("sample_doc _index")
+print("sucessfully stored vector database locally")
+
