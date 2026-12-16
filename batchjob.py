@@ -69,3 +69,16 @@ print("sucessfully created vector database")
 vector_store.save_local("sample_doc _index")
 print("sucessfully stored vector database locally")
 
+# Save FAISS database
+
+import os
+
+folder_path = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "sample_doc_index"
+)
+
+vector_store.save_local(folder_path)
+
+print("Database saved successfully!")
+print("Saved location:", folder_path)
