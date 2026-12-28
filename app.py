@@ -63,7 +63,7 @@ def chatbot_api():
     # Step 6: Connect Gemini and pass prompt
 
     client = genai.Client(
-        api_key="your_actual_api_key"
+        api_key="enter your api key"
     )
 
     response = client.models.generate_content(
